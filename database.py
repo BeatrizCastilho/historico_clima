@@ -1,21 +1,27 @@
 import psycopg2
 from psycopg2.extras import RealDictCursor
 import os
+from urllib.parse import urlparse
+url = urlparse(os.getenv("DATABASE_URL"))
 
 
-def conectar_db():
-    # Substitua pelos dados da sua conexão PostgreSQL
-    conn = psycopg2.connect(
-        host="localhost",
-        database="busca_clima",
-        user="postgres",
-        password="1234"
-    )
-    return conn
+
+
+DB_CONFIG = {
+    "host":     url.hostname,
+    "port":     url.port,
+    "dbname":   url.path[1:],
+    "user":     url.username,
+    "password": url.password,
+    "sslmode":  "require"
+}
+
+def get_connection():
+    return psycopg2.connect(**DB_CONFIG)
 
 
 def inicializar_banco():
-    conn = conectar_db()
+    conn = get_connection()
     cursor = conn.cursor()
     # Em Postgres, usamos SERIAL para autoincremento
     cursor.execute('''
@@ -40,7 +46,7 @@ inicializar_banco()
 
 
 def buscar_clima_local(cidade, data):
-    conn = conectar_db()
+    conn = DB_CONFIG
     # RealDictCursor faz o papel do row_factory do SQLite (retorna dicionário)
     cursor = conn.cursor(cursor_factory=RealDictCursor)
 
@@ -55,7 +61,7 @@ def buscar_clima_local(cidade, data):
 
 
 def salvar_clima_local(dados):
-    conn = conectar_db()
+    conn = get_connection()
     cursor = conn.cursor()
 
     query = '''
