@@ -46,7 +46,7 @@ inicializar_banco()
 
 
 def buscar_clima_local(cidade, data):
-    conn = DB_CONFIG
+    conn = get_connection()
     # RealDictCursor faz o papel do row_factory do SQLite (retorna dicionário)
     cursor = conn.cursor(cursor_factory=RealDictCursor)
 
